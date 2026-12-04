@@ -234,7 +234,8 @@ keys do the same thing in all three:
 | `H`/`L` | Left / right half a page |
 | `home`/`end` | Line start / end (not top / bottom) |
 | `/`, `n`/`N` | Search (regex, smart case), next / previous match |
-| `esc` | Hide search highlights, then go back |
+| `&` | Filter: show only what matches (lines, or in git-graph the commits that change a matching file); `&` again narrows, `!pattern` hides |
+| `esc` | Hide search highlights, then go back, then remove the newest filter |
 | `w` | Toggle wrap (track, monitor) |
 | `r` | Refresh: redraw the screen, and run the command again (monitor) or reload the repository (git-graph) |
 | `?` | Help, in the same window everywhere (`j`/`k` or the wheel scroll it; any other key closes it) |
@@ -278,6 +279,23 @@ HEAD.
   keeps the search (the title then says `hidden`), like vim's `:noh`; `n`/`N`
   show them again and jump to the next / previous match.
 
+### Shared filter
+
+`&` opens the same input box, titled Filter, and adds a filter:
+
+- A filter is a pattern like a search's: a regular expression with smart
+  case, matched literally when it is invalid. track and monitor keep the lines
+  that match; git-graph keeps the commits that change a file whose path
+  matches.
+- Filters stack: each one narrows what the others leave. A pattern starting
+  with `!` hides what matches instead (`\!` matches a literal `!`).
+- `enter` on an empty box removes all filters; `esc` removes the newest one,
+  after hiding the search highlights and going back.
+- The main panel's title lists the filters and what they leave, e.g.
+  `filter: error & !debug  8 of 120 lines`
+  (git-graph: `files: README  75 of 10030 commits`).
+- The search, `n`/`N` and copying with the mouse work on what the filters leave.
+
 ### Shared screen layout
 
 All three draw the same frame:
@@ -288,7 +306,7 @@ All three draw the same frame:
 │ content                                                                       █
 │                                                                               ║
 ╰──────────────────────────────────────────────────────────────────────────────╯
- j/k down/up  g/G top/bottom  / search  n/N next/prev  tool keys…  esc back  ? help  q quit
+ j/k down/up  g/G top/bottom  / search  n/N next/prev  & filter  tool keys…  esc back  ? help  q quit
 ```
 
 - The header starts with the tool's name on a cyan badge, then what it shows
@@ -299,9 +317,9 @@ All three draw the same frame:
 - A panel whose content doesn't fit has a scrollbar on its right border, in
   the border's color (cyan when the panel is focused). Nothing is drawn over
   the bottom border.
-- The footer lists keys in the same order everywhere: movement, search, the
-  tool's most used keys (`?` lists them all), `esc` back where it applies,
-  then `? help` and `q quit`.
+- The footer lists keys in the same order everywhere: movement, search,
+  filter, the tool's most used keys (`?` lists them all), `esc` back where it
+  applies, then `? help` and `q quit`.
   Keys are cyan and their descriptions gray; on a narrow terminal the tool's
   own keys are dropped first, then `? help`, and a hint is never cut in
   half. A status message (yellow) replaces the hints until the next key.
