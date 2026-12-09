@@ -239,9 +239,9 @@ guideline, so the same keys do the same thing in all four:
 | `H`/`L` | Left / right half a page |
 | `home`/`end` | Line start / end (not top / bottom) |
 | `:` | Go to line number (track, monitor, and git-graph's whole files) |
-| `/`, `n`/`N` | Search (regex, smart case), next / previous match |
+| `/`, `n`/`N` | Search what the focused pane shows (regex, smart case), next / previous match |
 | `&` | Filter: show only what matches (lines; in git-graph the commits that change a matching file, in claude-sessions the sessions); `&` again narrows, `!pattern` hides |
-| `esc` | Hide search highlights, then go back, then remove the newest filter |
+| `esc` | Hide the focused pane's search highlights, then go back, then remove the newest filter |
 | `w` | Toggle wrap (track, monitor) |
 | `#` | Toggle line numbers (track, monitor, and git-graph's whole files) |
 | `d` | Show what changed: since the previous run (monitor), or what the commit changed (git-graph's whole files) |
@@ -258,8 +258,11 @@ HEAD.
 
 ### Shared search
 
-`/` opens the same small input box near the top of the screen in all four
-(in the style of snacks.nvim's input):
+`/` searches what the pane with focus shows, the pane `j`/`k` move: `track`'s
+log, `monitor`'s output, `git-graph`'s commits, commit details, file list,
+diff or whole file, and `claude-sessions`' sessions, preview or clean mode's
+list. Each pane keeps its own search. It opens the same small input box near
+the top of the screen in all four (in the style of snacks.nvim's input):
 
 ```
           ╭───────────────────── Search ─────────────────────╮
@@ -278,11 +281,11 @@ HEAD.
   `ctrl-u`/`ctrl-w` delete to the start / the previous word, `↑`/`↓` browse
   earlier searches, and `backspace` on an empty box closes it.
 - `n`/`N` move to the next / previous match. The current match's line is
-  highlighted (in `git-graph` it is the selected commit, in `claude-sessions`
-  the selected session), and the view only scrolls when the match is off
-  screen, keeping 3 lines of context. Scroll the current match out of view
-  and `n`/`N` start from the screen instead.
-- The main panel's title shows the search and the current match, e.g.
+  highlighted (in a list it is the selected item: `git-graph`'s commit or
+  file, `claude-sessions`' session or clean mode's item), and the view only
+  scrolls when the match is off screen, keeping 3 lines of context. Scroll
+  the current match out of view and `n`/`N` start from the screen instead.
+- The searched pane's title shows the search and the current match, e.g.
   `/error  3/12`.
 - Matches are highlighted in black on yellow. `esc` hides the highlights but
   keeps the search (the title then says `hidden`), like vim's `:noh`; `n`/`N`
