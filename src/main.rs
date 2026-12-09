@@ -39,6 +39,8 @@ const IDLE_POLL: Duration = Duration::from_millis(25);
 /// event source only reads the terminal when the timeout is above zero, so a zero poll
 /// would never see a key (q included) while a fast producer keeps the backlog full.
 const BUSY_POLL: Duration = Duration::from_millis(1);
+/// Least time between two frames while lines keep arriving (~60 FPS).
+const FRAME: Duration = Duration::from_millis(16);
 /// Reader batches that may wait to be ingested; when they are all waiting, the reader
 /// (and through the pipe, the producer) waits too, so memory stays bounded.
 const READER_QUEUE: usize = 64;
@@ -253,6 +255,8 @@ fn run_app(
     signals: &Signals,
 ) -> io::Result<Option<i32>> {
     let mut dirty = true;
+    // When the last frame was drawn
+    let mut drawn: Option<Instant> = None;
     loop {
         if let Some(sig) = signals.received() {
             return Ok(Some(sig));
@@ -260,13 +264,24 @@ fn run_app(
         let (changed, backlog) = ingest(app, &rx);
         dirty |= changed;
 
-        // Only redraw when something changed
-        if dirty {
+        // Only redraw when something changed, and at most once a frame
+        let wait = drawn.map_or(Duration::ZERO, |t| FRAME.saturating_sub(t.elapsed()));
+        if dirty && wait.is_zero() {
             terminal.draw(|f| ui::render(f, app))?;
             dirty = false;
+            drawn = Some(Instant::now());
         }
 
-        let timeout = if backlog { BUSY_POLL } else { IDLE_POLL };
+        // While lines are arriving, look again soon: the reader can't wake this loop,
+        // and while it waits it can't read on. A frame that had to wait is drawn when
+        // its time comes.
+        let timeout = if backlog || changed {
+            BUSY_POLL
+        } else if dirty {
+            wait.max(BUSY_POLL)
+        } else {
+            IDLE_POLL
+        };
         if event::poll(timeout)? {
             // Handle every queued event before the next draw
             loop {

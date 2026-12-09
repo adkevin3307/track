@@ -134,6 +134,10 @@ my-command 2>&1 | track          # stdout and stderr
 - **Use `2>&1` to see stderr.** Without it, the command's stderr bypasses the
   pipe and is written straight onto the terminal, drawing over `track`'s
   screen (`r` refreshes it).
+- **`docker logs` needs it too.** It writes a container's stderr, where many
+  services log, to its own stderr: `docker logs -f NAME 2>&1 | track`
+  (`docker compose logs` sends both to stdout already). `--tail 1000` skips
+  the older history.
 - **`track` starts at the first complete line**, so the command can still ask
   for a password or other input in the terminal before that.
 - **After quitting**, the shell returns once the piped command exits or writes
