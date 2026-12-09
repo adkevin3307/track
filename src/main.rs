@@ -35,9 +35,9 @@ type Tui = terminal::Tui<Box<dyn Write>>;
 const INGEST_BUDGET: Duration = Duration::from_millis(15);
 /// Event poll timeout when idle (~40 FPS worst-case latency for new input).
 const IDLE_POLL: Duration = Duration::from_millis(25);
-/// Event poll timeout while input is backed up. Not zero: crossterm's /dev/tty event
-/// source only reads the terminal when the timeout is above zero, so a zero poll would
-/// never see a key (q included) while a fast producer keeps the backlog full.
+/// Event poll timeout while input is backed up. Not zero: on macOS, crossterm's /dev/tty
+/// event source only reads the terminal when the timeout is above zero, so a zero poll
+/// would never see a key (q included) while a fast producer keeps the backlog full.
 const BUSY_POLL: Duration = Duration::from_millis(1);
 /// Reader batches that may wait to be ingested; when they are all waiting, the reader
 /// (and through the pipe, the producer) waits too, so memory stays bounded.
