@@ -24,7 +24,7 @@ any configuration.
 │ 10 │ 2026-11-24 10:00:18 ERROR api     POST /checkout 502 30012ms upstream=payments:443          │
 │                                                                                                  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
- j/k scroll  / search  n/N next/prev  & filter  w wrap  ? help  q quit
+ j/k scroll  / search  n/N next/prev  & filter  w wrap  ? help
 ```
 
 *(`track -N app.log` with the filter `&!health` and the search `/error`.)*
@@ -277,7 +277,7 @@ The screen is drawn in this frame:
 │ content                                                                       █
 │                                                                               ║
 ╰──────────────────────────────────────────────────────────────────────────────╯
- j/k down/up  g/G top/bottom  / search  n/N next/prev  & filter  w wrap  ? help  q quit
+ j/k down/up  g/G top/bottom  / search  n/N next/prev  & filter  w wrap  ? help
 ```
 
 - The header starts with `track` on a cyan badge, then what it shows (cut
@@ -288,11 +288,11 @@ The screen is drawn in this frame:
   the border's color (cyan when the panel is focused). Nothing is drawn over
   the bottom border.
 - The footer lists keys in this order: movement, search, filter, the most
-  used keys (`?` lists them all), then `? help` and `q quit`. Keys are cyan
-  and their descriptions gray; on a narrow terminal the hints are dropped
-  from the end of the most used keys backwards, so `? help` and `q quit` stay
-  the longest, and a hint is never cut in half. A status message (yellow)
-  replaces the hints until the next key.
+  used keys, then `? help`, which lists them all; `q` (quit) is left out.
+  Keys are cyan and their descriptions gray; on a narrow terminal the hints
+  are dropped from the end of the most used keys backwards, so `? help`
+  stays the longest, and a hint is never cut in half. A status message
+  (yellow) replaces the hints until the next key.
 - The mouse is captured, so the wheel scrolls and a drag selects text.
   `--no-mouse` leaves it to the terminal and asks for alternate scroll mode,
   so the wheel still scrolls where the terminal supports it.

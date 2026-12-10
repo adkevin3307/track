@@ -402,24 +402,22 @@ fn layout_rows(app: &App, highlight: Option<&Matcher>, height: usize) -> Vec<Row
 }
 
 /// Footer key hints, the same in track, monitor, git-graph and claude-sessions: movement,
-/// search, the tool's own keys, then `esc back`, `? help` and `q quit` last. When the line
-/// is too narrow, the hints before those last ones are dropped from the end backwards (the
-/// tool's own keys first), so back, help and quit stay visible as long as they fit.
+/// search, the tool's own keys, then `? help` last. `esc` (back) and `q` (quit) aren't
+/// listed: every screen has them, and `?` lists them. When the line is too narrow, the
+/// hints before `? help` are dropped from the end backwards (the tool's own keys first),
+/// so help stays visible as long as it fits.
 fn footer_hints(keys: &[(&str, &str)], width: u16) -> Line<'static> {
     let hint_width = |(k, v): &(&str, &str)| Line::raw(*k).width() + Line::raw(*v).width() + 3;
     // A leading space and two between hints: no trailing spaces needed
     let needed =
         |keys: &[(&str, &str)]| keys.iter().map(hint_width).sum::<usize>().saturating_sub(1);
     let mut keys = keys.to_vec();
-    let last = keys
-        .iter()
-        .rev()
-        .take_while(|(k, _)| matches!(*k, "esc" | "?" | "q"))
-        .count();
+    // ? help, last, goes last
+    let last = usize::from(keys.last().is_some_and(|(k, _)| *k == "?"));
     while keys.len() > last && needed(&keys) > width as usize {
         keys.remove(keys.len() - last - 1);
     }
-    // Too narrow even for those: back, then help, then quit go (never half a hint)
+    // Too narrow even for that: help goes too (never half a hint)
     while !keys.is_empty() && needed(&keys) > width as usize {
         keys.remove(0);
     }
@@ -476,7 +474,6 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
                 ("&", "filter"),
                 ("w", "wrap"),
                 ("?", "help"),
-                ("q", "quit"),
             ],
             area.width,
         ),
@@ -681,7 +678,7 @@ mod tests {
     use ratatui::backend::TestBackend;
 
     #[test]
-    fn a_narrow_footer_drops_the_tools_own_keys_before_back_help_and_quit() {
+    fn a_narrow_footer_drops_the_tools_own_keys_before_help() {
         // The keys a footer shows at a width
         let shown = |keys: &[(&str, &str)], width: u16| -> Vec<String> {
             let line = footer_hints(keys, width);
@@ -692,37 +689,34 @@ mod tests {
                 .map(|s| s.content.to_string())
                 .collect()
         };
-        // git-graph's whole file, 145 columns wide
+        // git-graph's whole file, 143 columns wide
         let whole = [
             ("j/k", "down/up"),
             ("g/G", "top/bottom"),
             ("/", "search"),
             ("n/N", "next/prev"),
+            ("h/l", "left/right"),
             (":", "go to line"),
             ("d", "changes"),
             ("f", "diff"),
             ("z", "zen"),
             ("#", "numbers"),
             ("tab", "next file"),
-            ("esc", "back"),
             ("?", "help"),
-            ("q", "quit"),
         ];
-        assert_eq!(shown(&whole, 145).len(), whole.len());
+        assert_eq!(shown(&whole, 143).len(), whole.len());
         // Half a 252-column window: the tool's own keys go first, from the end
         for width in [124, 127] {
-            let keys = [
-                "j/k", "g/G", "/", "n/N", ":", "d", "f", "z", "esc", "?", "q",
-            ];
+            let keys = ["j/k", "g/G", "/", "n/N", "h/l", ":", "d", "f", "z", "?"];
             assert_eq!(shown(&whole, width), keys);
         }
-        // Then search and movement; back, help and quit last, in that order
-        assert_eq!(shown(&whole, 60), ["j/k", "g/G", "esc", "?", "q"]);
-        assert_eq!(shown(&whole, 25), ["esc", "?", "q"]);
-        assert_eq!(shown(&whole, 24), ["?", "q"]);
-        assert_eq!(shown(&whole, 14), ["q"]);
+        // Then search and movement; help last, as long as it fits
+        assert_eq!(shown(&whole, 60), ["j/k", "g/G", "/", "?"]);
+        assert_eq!(shown(&whole, 20), ["j/k", "?"]);
+        assert_eq!(shown(&whole, 19), ["?"]);
+        assert_eq!(shown(&whole, 7), ["?"]);
         assert!(shown(&whole, 6).is_empty());
-        // Without esc back, help and quit stay the longest
+        // Without help, the last keys go first
         let plain = [
             ("j/k", "down/up"),
             ("g/G", "top/bottom"),
@@ -730,25 +724,8 @@ mod tests {
             ("n/N", "next/prev"),
             ("&", "filter"),
             ("w", "wrap"),
-            ("?", "help"),
-            ("q", "quit"),
         ];
-        assert_eq!(shown(&plain, 60), ["j/k", "g/G", "/", "?", "q"]);
-        // Without help, back and quit do
-        let clean = [
-            ("j/k", "down/up"),
-            ("/", "search"),
-            ("n/N", "next/prev"),
-            ("space", "select"),
-            ("a", "all"),
-            ("enter", "remove"),
-            ("esc", "back"),
-            ("q", "quit"),
-        ];
-        assert_eq!(shown(&clean, 60), ["j/k", "/", "n/N", "esc", "q"]);
-        // A footer of quit alone, as long as it fits
-        assert_eq!(shown(&[("q", "quit")], 7), ["q"]);
-        assert!(shown(&[("q", "quit")], 6).is_empty());
+        assert_eq!(shown(&plain, 60), ["j/k", "g/G", "/", "n/N"]);
     }
 
     #[test]
