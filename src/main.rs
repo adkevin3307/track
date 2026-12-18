@@ -354,8 +354,6 @@ fn handle_normal_key(terminal: &mut Tui, app: &mut App, key: KeyEvent) -> io::Re
                 'c' => return Ok(true),
                 'u' => app.scroll_half_page_up(),
                 'd' => app.scroll_half_page_down(),
-                'b' => app.scroll_page_up(),
-                'f' => app.scroll_page_down(),
                 _ => {}
             }
         }

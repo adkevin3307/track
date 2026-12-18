@@ -176,7 +176,7 @@ doesn't fit; any other key closes it).
 |---|---|
 | `j`/`k`, `↓`/`↑` | Down / up (one row when wrapping; going up pauses following) |
 | `ctrl-d`/`ctrl-u` | Half page down / up |
-| `PgDn`/`PgUp`, `ctrl-f`/`ctrl-b` | Page down / up |
+| `PgDn`/`PgUp` | Page down / up |
 | `g`/`G` | Top / bottom (`G` resumes following) |
 | `h`/`l`, `←`/`→` | Left / right 4 columns (when not wrapping) |
 | `H`/`L` | Left / right half a page (when not wrapping) |
